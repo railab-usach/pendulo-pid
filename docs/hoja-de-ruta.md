@@ -14,7 +14,7 @@ flowchart LR
 
 | # | Mejora | Hoy (maqueta) | Prototipo | Estado |
 |---|---|---|---|---|
-| 1 | Detección de choque | Solo ángulo ±135° | Golpe, falta de empuje y vibración ([ADR-0004](decisiones/0004-deteccion-de-choque.md)) | Firmware hecho; falta prueba en banco |
+| 1 | Detección de choque | Solo ángulo ±135° | Golpe, falta de empuje y vibración ([ADR-0004](decisiones/0004-deteccion-de-choque.md)) | Probado en banco con fallas inyectadas; falta golpe real |
 | 2 | Esquina del marco | Reforzada con scotch | Pieza impresa con más paredes o esquinero metálico | Pendiente |
 | 3 | Fijación de la IMU | Un perno: puede girar | Pieza IMU v2 de Vicente, 2 ranuras | Impresa por Vicente; falta montar |
 | 4 | ESC | En el brazo: pesa y tira de los cables | Fijo en el marco; 3 cables de fase por el brazo | Pendiente |

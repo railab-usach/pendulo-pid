@@ -28,7 +28,8 @@ const uint32_t TELEM_MS = 50;             // 20 Hz
 const float    CRASH_DGYRO = 150.0f;      // salto de gyro en un paso de 5 ms [grados/s] (= 30 000 grados/s^2)
 const float    CRASH_GYRO_SAT = 240.0f;   // gyro cerca de su tope de 250 grados/s
 const float    CRASH_ACC_HI = 1.8f, CRASH_ACC_LO = 0.3f;   // |aceleracion| fuera de esto [g] = golpe o caida libre
-const uint8_t  CRASH_N = 3;               // pasos seguidos (15 ms) para confirmar un golpe
+const uint8_t  CRASH_N = 2;               // eventos de golpe dentro de CRASH_WIN pasos para confirmar
+const uint8_t  CRASH_WIN = 20;            // ventana de 20 pasos = 100 ms
 const float    NORESP_U = 0.9f;           // u sobre 90 % del tope...
 const float    NORESP_ERR = 6.0f;         // ...con el brazo mas de 6 grados bajo el SP...
 const uint32_t NORESP_MS = 3000;          // ...durante 3 s = la helice no empuja (rota, suelta o ESC sin potencia)
@@ -59,6 +60,10 @@ float angle = 0, gyro = 0, err = 0, u = 0, integ = 0;
 float gyroBias = 0, accZero = 0;
 uint32_t lastLinkMs = 0;
 char rx[48]; uint8_t rxn = 0;
+// Inyeccion de fallas para probar sin golpes reales ($Z,tipo,valor desde el PC). Se borra al reiniciar.
+// tipo 0 borra todo | 1 salto de gyro de 'valor' grados/s por 3 pasos | 2 desplaza el angulo medido 'valor' grados (brazo "bloqueado")
+// tipo 3 vibracion senoidal de 'valor' grados/s en el gyro | 9 modo seco: valor 1 = ESC fijo en minimo aunque el PID calcule
+float injJump = 0, injOffset = 0, injVib = 0; uint8_t injJumpN = 0; bool dryRun = false;
 
 // ---------- IMU ----------
 bool wr(uint8_t r, uint8_t v) { Wire.beginTransmission(MPU); Wire.write(r); Wire.write(v); return Wire.endTransmission() == 0; }
@@ -124,6 +129,15 @@ void handleLine(char *s) {
     if (k == 4) { FF_B = constrain(v[0], 0, 40); TAU = constrain(v[1], 0.01f, 2.0f); wr(0x1A, (uint8_t)constrain(v[2], 0, 6)); RAMP = constrain(v[3], 0, 500); }
     return;
   }
+  if (s[1] == 'Z') {
+    uint8_t t = atoi(s + 3); char *c = strchr(s + 3, ','); float v = c ? atof(c + 1) : 0;
+    if (t == 0) { injJump = injOffset = injVib = 0; injJumpN = 0; }
+    else if (t == 1) { injJump = v; injJumpN = 3; }
+    else if (t == 2) injOffset = constrain(v, -60, 60);
+    else if (t == 3) injVib = constrain(v, 0, 200);
+    else if (t == 9) dryRun = v > 0.5f;
+    return;
+  }
   if (s[1] == 'F') { FF_A = constrain(atof(s + 3), 0, U_MAX); char *c = strchr(s + 3, ','); if (c) FF_B = constrain(atof(c + 1), 0, U_MAX); return; }
   if (s[1] != 'C') return;
   float v[5]; uint8_t k = 0;
@@ -165,14 +179,14 @@ void motorOff() { u = 0; esc.writeMicroseconds(ESC_MIN_US); }
 // Vigilancia de choque/rotura. Devuelve la causa (6, 7, 8) o 0. Solo actua con el motor andando.
 float accG = 1.0f, vibRms = 0;   // para telemetria/depuracion
 uint8_t checkCrash(int16_t ax, int16_t ay, int16_t az, float gyroPrev, float dt, float e) {
-  static uint8_t hits = 0; static uint32_t noRespMs = 0, vibMs = 0, runMs = 0; static float gLow = 0;
+  static uint8_t hits = 0, win = 0; static uint32_t noRespMs = 0, vibMs = 0, runMs = 0; static float gLow = 0;
   accG = sqrt((float)ax * ax + (float)ay * ay + (float)az * az) / 16384.0f;
   float hp = gyro - gLow; gLow += (gyro - gLow) * dt / (0.2f + dt);     // pasa-altos de 0,8 Hz
   vibRms = sqrt(vibRms * vibRms + (hp * hp - vibRms * vibRms) * dt / (0.1f + dt));
-  if (state != RUNNING) { hits = 0; noRespMs = vibMs = 0; runMs = millis(); gLow = gyro; vibRms = 0; return 0; }
+  if (state != RUNNING) { hits = win = 0; noRespMs = vibMs = 0; runMs = millis(); gLow = gyro; vibRms = 0; return 0; }
   uint32_t now = millis(); bool guard = now - runMs < GUARD_MS;
   bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT || accG > CRASH_ACC_HI || accG < CRASH_ACC_LO;
-  hits = golpe ? min(hits + 1, 255) : 0;
+  if (golpe) { if (hits < 255) hits++; win = CRASH_WIN; } else if (win && !--win) hits = 0;
   if (!guard && hits >= CRASH_N) return 6;
   if (u >= NORESP_U * U_MAX && e > NORESP_ERR) { if (!noRespMs) noRespMs = now; if (now - noRespMs > NORESP_MS) return 7; } else noRespMs = 0;
   if (!guard && vibRms > VIB_RMS) { if (!vibMs) vibMs = now; if (now - vibMs > VIB_MS) return 8; } else vibMs = 0;
@@ -190,7 +204,10 @@ void controlStep(float dt) {
   imuFails = 0;
 
   gyro = SIGN * (gx - gyroBias) / 131.0f;
-  float acc = SIGN * (accAngle(ay, az) - accZero);
+  static uint16_t vibK = 0;
+  if (injJumpN) { gyro += injJump; injJumpN--; }
+  if (injVib > 0) gyro += injVib * ((++vibK & 2) ? 1 : -1);   // cuadrada de 50 Hz
+  float acc = SIGN * (accAngle(ay, az) - accZero) + injOffset;
   float pred = angle + gyro * dt;
   while (acc - pred > 180) acc -= 360;
   while (acc - pred < -180) acc += 360;
@@ -221,7 +238,7 @@ void controlStep(float dt) {
   bool satHi = out > U_MAX, satLo = out < 0;
   if ((!satHi && !satLo) || (satHi && e < 0) || (satLo && e > 0)) integ = iCand;
   u = constrain(ff + pTerm + P.ki * integ + dTerm, 0, U_MAX);
-  esc.writeMicroseconds(ESC_MIN_US + (uint16_t)(u * (ESC_FULL_US - ESC_MIN_US) / 100.0f));
+  esc.writeMicroseconds(dryRun ? ESC_MIN_US : ESC_MIN_US + (uint16_t)(u * (ESC_FULL_US - ESC_MIN_US) / 100.0f));
 }
 
 void setup() {

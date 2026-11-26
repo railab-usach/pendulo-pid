@@ -23,7 +23,7 @@ int run(int kind){ state=DISARMED; gyro=0;u=0; T=0; checkCrash(0,-16384,0,0,.005
   gyro = 3*sin(i*0.05)+ ((i%7)-3)*0.3;           // normal: temblor leve
   if(kind==1 && i>800 && i<810){ gyro = (i%2)?200:-200; ay=-40000/1.3; }  // golpe
   if(kind==2 && i>600){ u=15; e=12; }             // helice no empuja
-  if(kind==3 && i>600){ gyro = 80*sin(i*2.5); }   // vibracion fuerte ~80 Hz
+  if(kind==3 && i>600){ gyro = 60*sin(i*1.2); }   // vibracion fuerte ~38 Hz
   int c=checkCrash(ax,ay,az,gp,.005,e); if(c) return c*100000+T; }
  return 0; }
 int main(){ for(int k=0;k<4;k++){int r=run(k); printf("escenario %d -> causa %d a t=%d ms\n",k,r/100000,r%100000);} }

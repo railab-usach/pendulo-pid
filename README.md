@@ -54,7 +54,7 @@ El motor se apaga solo y la pantalla muestra la causa:
 | `F-EMP` | La hélice no empuja: motor al máximo y el brazo no sube por 3 s |
 | `F-VIB` | Vibración anormal (hélice rota o desbalanceada, tornillo suelto) |
 
-Las tres últimas son nuevas y sus umbrales aún se validan en el banco ([ADR-0004](docs/decisiones/0004-deteccion-de-choque.md)).
+Las tres últimas son nuevas: se probaron en el banco inyectando fallas por software, todavía sin golpes reales ([ADR-0004](docs/decisiones/0004-deteccion-de-choque.md)).
 
 ## Glosario
 - **PID**: regla que calcula cuánto acelerar según el error ahora (**P**), el error acumulado (**I**) y lo rápido que cambia (**D**).
@@ -104,6 +104,7 @@ Con [arduino-cli](https://arduino.github.io/arduino-cli/) y las librerías `Serv
 arduino-cli compile -b arduino:avr:uno firmware/pendulo_control
 arduino-cli upload  -b arduino:avr:uno -p <puerto> firmware/pendulo_control
 sh firmware/pruebas/prueba_choque.sh   # prueba la detección de choque en el PC
+python3 herramientas/prueba_fallas.py <puerto> [--motor]   # prueba en el banco inyectando fallas (D0 suelto)
 ```
 > [!WARNING]
 > El UNO de control usa los pines 0/1 para hablar con la pantalla. **Desconecta el cable de D0 antes de cargarle un programa** y vuelve a conectarlo después.

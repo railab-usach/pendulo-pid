@@ -9,7 +9,7 @@ tags: [adr, seguridad, firmware]
 - **Estado:** propuesta
 - **Propone:** Camilo Soto
 - **Validado por:** —
-- **Evidencia:** prueba en el PC con escenarios simulados (`firmware/pruebas/prueba_choque.sh`): normal → sin falla; golpe → 6; hélice sin empuje → 7 a los 3 s; vibración de 80 °/s → 8 a los 0,6 s. **Falta la prueba en el banco** (sin hélice y luego con hélice).
+- **Evidencia:** prueba en el PC con escenarios simulados (`firmware/pruebas/prueba_choque.sh`): normal → sin falla; golpe → 6; hélice sin empuje → 7 a los 3 s; vibración de 80 °/s → 8 a los 0,6 s. Banco (26 nov, `herramientas/prueba_fallas.py`, fallas inyectadas por software con `$Z`, sin golpes reales): en seco detecta salto de gyro → 6, vibración ±60 °/s → 8, brazo bloqueado (ángulo −20°, SP 10) → 7 a los ~6 s del bloqueo; ignora salto de 100 °/s, vibración de 20 °/s y el primer segundo; STOP limpia. Con motor real a SP 10° (u ≤ 5 %): 20 s sin falsa alarma y un salto inyectado corta el motor (u = 0). 4 de 5 corridas completas sin error; 1 corrida dio 9/10 con una falla no identificada en las pruebas en seco (registro en `datos/ensayos-2026-11-26/prueba_fallas.txt`). **Falta:** golpe físico real, SP altos, vibración real de hélice dañada.
 
 ## Contexto
 Las protecciones previas solo miraban el ángulo (±135°), la IMU y el enlace. Si el brazo choca, se suelta la hélice o se rompe la esquina (hoy con scotch), el PID sigue empujando hasta el tope. No hay sensor de corriente ni de RPM: solo la IMU.
@@ -26,11 +26,14 @@ C, con tres causas nuevas que apagan el motor solo mientras corre:
 
 | Código | Pantalla | Regla | Umbral inicial |
 |---|---|---|---|
-| 6 | `F-GOL` | Salto del gyro entre muestras, gyro saturado o \|a\| fuera de 0,3–1,8 g, 3 muestras seguidas | 150 °/s en 5 ms; 240 °/s |
+| 6 | `F-GOL` | Salto del gyro entre muestras, gyro saturado o \|a\| fuera de 0,3–1,8 g, 2 veces en 100 ms | 150 °/s en 5 ms; 240 °/s |
 | 7 | `F-EMP` | u ≥ 90 % del tope y brazo > 6° bajo el SP | por 3 s |
 | 8 | `F-VIB` | RMS del gyro filtrado pasa-altos (0,8 Hz) | > 40 °/s por 0,5 s |
 
-Golpe y vibración se ignoran el primer segundo tras PLAY (arranque del motor). STOP limpia la falla, como las demás.
+Un escalón solo tiene salto en sus bordes, por eso se cuentan eventos en una ventana (con «3 seguidas» el salto inyectado no disparaba). Golpe y vibración se ignoran el primer segundo tras PLAY (arranque del motor). STOP limpia la falla, como las demás.
+
+## Comando de prueba
+`$Z,tipo,valor` desde el PC: 0 borra, 1 salto de gyro, 2 desplaza el ángulo medido, 3 vibración, 9 modo seco (ESC en mínimo). Se borra al reiniciar el control.
 
 ## Cómo se valida
 1. Sin hélice, motor andando: 5 min sin falsas alarmas; un golpe con la mano en el brazo debe dar `F-GOL`.
