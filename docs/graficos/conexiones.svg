@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <rect width="900" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#495057"/></marker>
+  </defs>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#212529">Conexiones del péndulo (2 Arduino UNO)</text>
+
+  <!-- Fuente -->
+  <rect x="30" y="380" width="170" height="80" rx="10" fill="#fff3bf" stroke="#e67700" stroke-width="2"/>
+  <text x="115" y="412" text-anchor="middle" font-weight="bold">Fuente 12 V</text>
+  <text x="115" y="434" text-anchor="middle" font-size="12">protección 4,8 A</text>
+
+  <!-- ESC -->
+  <rect x="290" y="380" width="170" height="80" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+  <text x="375" y="412" text-anchor="middle" font-weight="bold">ESC 30 A</text>
+  <text x="375" y="434" text-anchor="middle" font-size="12">variador del motor</text>
+
+  <!-- Motor -->
+  <rect x="560" y="380" width="170" height="80" rx="10" fill="#ffe3e3" stroke="#c92a2a" stroke-width="2"/>
+  <text x="645" y="412" text-anchor="middle" font-weight="bold">Motor + hélice</text>
+  <text x="645" y="434" text-anchor="middle" font-size="12">RS2205 · 5030</text>
+
+  <!-- UNO control -->
+  <rect x="200" y="90" width="230" height="170" rx="10" fill="#d0ebff" stroke="#1864ab" stroke-width="2"/>
+  <text x="315" y="120" text-anchor="middle" font-weight="bold" font-size="16">UNO de CONTROL</text>
+  <text x="315" y="145" text-anchor="middle" font-size="12">lee el ángulo, calcula el PID</text>
+  <text x="215" y="180" font-size="12">A4/A5 ← IMU</text>
+  <text x="215" y="200" font-size="12">D9 → ESC</text>
+  <text x="215" y="220" font-size="12">D1 (TX) → pantalla</text>
+  <text x="215" y="240" font-size="12">D0 (RX) ← pantalla</text>
+
+  <!-- UNO pantalla -->
+  <rect x="560" y="90" width="230" height="170" rx="10" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2"/>
+  <text x="675" y="120" text-anchor="middle" font-weight="bold" font-size="16">UNO de PANTALLA</text>
+  <text x="675" y="145" text-anchor="middle" font-size="12">menú, gráfico y botones</text>
+  <text x="575" y="180" font-size="12">D2 ← control (D1)</text>
+  <text x="575" y="200" font-size="12">D3 → control (D0)</text>
+  <text x="575" y="220" font-size="12">A4/A5 → LCD + OLED</text>
+  <text x="575" y="240" font-size="12">D4–D7 ← 4 botones</text>
+
+  <!-- IMU -->
+  <rect x="30" y="110" width="120" height="70" rx="10" fill="#e5dbff" stroke="#5f3dc4" stroke-width="2"/>
+  <text x="90" y="140" text-anchor="middle" font-weight="bold">IMU</text>
+  <text x="90" y="160" text-anchor="middle" font-size="12">MPU-6050</text>
+  <text x="90" y="198" text-anchor="middle" font-size="11" fill="#5f3dc4">va en el brazo</text>
+
+  <!-- Pantallas y botones -->
+  <rect x="820" y="90" width="65" height="170" rx="8" fill="#f1f3f5" stroke="#495057"/>
+  <text x="852" y="150" text-anchor="middle" font-size="12">LCD</text>
+  <text x="852" y="175" text-anchor="middle" font-size="12">OLED</text>
+  <text x="852" y="200" text-anchor="middle" font-size="12">MODE</text>
+  <text x="852" y="215" text-anchor="middle" font-size="12">PLAY</text>
+  <text x="852" y="230" text-anchor="middle" font-size="12">+ / −</text>
+
+  <!-- Cables -->
+  <line x1="150" y1="145" x2="198" y2="175" stroke="#5f3dc4" stroke-width="3" marker-end="url(#a)"/>
+  <text x="152" y="128" font-size="11" fill="#5f3dc4">I2C</text>
+  <line x1="432" y1="215" x2="558" y2="175" stroke="#1864ab" stroke-width="3" marker-end="url(#a)"/>
+  <line x1="558" y1="200" x2="432" y2="240" stroke="#2b8a3e" stroke-width="3" marker-end="url(#a)"/>
+  <text x="495" y="185" text-anchor="middle" font-size="11">serial 38400</text>
+  <line x1="790" y1="175" x2="818" y2="175" stroke="#495057" stroke-width="3"/>
+  <line x1="315" y1="262" x2="360" y2="378" stroke="#868e96" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="345" y="320" font-size="11" fill="#495057">señal PWM (D9)</text>
+  <line x1="202" y1="420" x2="288" y2="420" stroke="#c92a2a" stroke-width="6" marker-end="url(#a)"/>
+  <text x="245" y="402" text-anchor="middle" font-size="11" fill="#c92a2a">12 V</text>
+  <line x1="462" y1="420" x2="558" y2="420" stroke="#c92a2a" stroke-width="6" marker-end="url(#a)"/>
+  <text x="510" y="402" text-anchor="middle" font-size="11" fill="#c92a2a">3 fases</text>
+
+  <!-- Notas -->
+  <rect x="560" y="290" width="325" height="70" rx="8" fill="#fff5f5" stroke="#c92a2a" stroke-dasharray="4 3"/>
+  <text x="572" y="314" font-size="12" font-weight="bold" fill="#c92a2a">Reglas</text>
+  <text x="572" y="333" font-size="12">• Tierra (GND) común: fuente, ESC y los 2 UNO</text>
+  <text x="572" y="351" font-size="12">• Desconectar D0 antes de cargar el control</text>
+  <text x="30" y="500" font-size="12" fill="#495057">Líneas gruesas rojas = potencia · azul/verde = datos · gris = señal al ESC. Detalle pin a pin en docs/hardware.md.</text>
+</svg>

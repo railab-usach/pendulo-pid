@@ -6,4 +6,5 @@ Vault de Obsidian del proyecto. Ábrelo con Obsidian desde esta carpeta o léelo
 - [[hardware|Hardware y conexiones]].
 - [[protocolo|Protocolo entre las placas]].
 - [[ajuste|Ajuste y resultados]].
+- [[hoja-de-ruta|Hoja de ruta: de maqueta a prototipo]].
 - [[decisiones/README|Decisiones (ADR)]].

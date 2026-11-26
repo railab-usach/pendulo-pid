@@ -24,6 +24,18 @@ const float    K_MAX = 20.0f;
 const float    I_LIMIT = 200.0f;          // limite del estado integral (grado*s)
 const uint32_t LINK_TIMEOUT_MS = 500;     // sin noticias de la pantalla -> motor apagado
 const uint32_t TELEM_MS = 50;             // 20 Hz
+// ---- Deteccion de choque o rotura (ADR 0004, propuesta: umbrales por validar en banco) ----
+const float    CRASH_DGYRO = 150.0f;      // salto de gyro en un paso de 5 ms [grados/s] (= 30 000 grados/s^2)
+const float    CRASH_GYRO_SAT = 240.0f;   // gyro cerca de su tope de 250 grados/s
+const float    CRASH_ACC_HI = 1.8f, CRASH_ACC_LO = 0.3f;   // |aceleracion| fuera de esto [g] = golpe o caida libre
+const uint8_t  CRASH_N = 3;               // pasos seguidos (15 ms) para confirmar un golpe
+const float    NORESP_U = 0.9f;           // u sobre 90 % del tope...
+const float    NORESP_ERR = 6.0f;         // ...con el brazo mas de 6 grados bajo el SP...
+const uint32_t NORESP_MS = 3000;          // ...durante 3 s = la helice no empuja (rota, suelta o ESC sin potencia)
+const float    VIB_RMS = 40.0f;           // vibracion: RMS del gyro de alta frecuencia [grados/s]
+const uint32_t VIB_MS = 500;              // sostenida 0,5 s
+const uint32_t GUARD_MS = 1000;           // al arrancar el motor se ignoran golpe y vibracion por 1 s
+//             // 20 Hz
 float    TAU = 0.40f;                     // filtro complementario [s] (ajustable con $X)
 float    RAMP = 0.0f;                     // rampa del SP [grados/s], 0 = salto (ajustable con $X)
 float    spEff = 0;
@@ -37,7 +49,8 @@ Params P = {MAGIC, 24.0f, 0.10f, 0.0f, 0.02f};   // valores de partida para ajus
 bool runReq = false;
 enum State : uint8_t { DISARMED = 0, RUNNING = 1, FAULT = 2 };
 State state = DISARMED;
-// Causa de la falla: 0 ninguna, 1 IMU no responde, 2 angulo bajo el minimo, 3 angulo sobre el maximo, 4 IMU no inicio, 5 calibracion con brazo en movimiento
+// Causa de la falla: 0 ninguna, 1 IMU no responde, 2 angulo bajo el minimo, 3 angulo sobre el maximo, 4 IMU no inicio, 5 calibracion con brazo en movimiento,
+// 6 golpe (salto de gyro/acel), 7 la helice no empuja (u alto sin respuesta), 8 vibracion anormal
 uint8_t faultCode = 0;
 void fault(uint8_t c) { if (state != FAULT) faultCode = c; state = FAULT; }
 
@@ -49,12 +62,13 @@ char rx[48]; uint8_t rxn = 0;
 
 // ---------- IMU ----------
 bool wr(uint8_t r, uint8_t v) { Wire.beginTransmission(MPU); Wire.write(r); Wire.write(v); return Wire.endTransmission() == 0; }
-bool readRaw(int16_t &ay, int16_t &az, int16_t &gx) {
+bool readRaw(int16_t &ay, int16_t &az, int16_t &gx, int16_t *ax = nullptr) {
   Wire.beginTransmission(MPU); Wire.write(0x3B);
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(MPU, (uint8_t)14) != 14) return false;
   int16_t v[7];
   for (uint8_t i = 0; i < 7; i++) v[i] = (Wire.read() << 8) | Wire.read();
+  if (ax) *ax = v[0];
   ay = v[1]; az = v[2]; gx = v[4];
   return true;
 }
@@ -148,10 +162,28 @@ void sendTelemetry() {
 // ---------- Control ----------
 void motorOff() { u = 0; esc.writeMicroseconds(ESC_MIN_US); }
 
+// Vigilancia de choque/rotura. Devuelve la causa (6, 7, 8) o 0. Solo actua con el motor andando.
+float accG = 1.0f, vibRms = 0;   // para telemetria/depuracion
+uint8_t checkCrash(int16_t ax, int16_t ay, int16_t az, float gyroPrev, float dt, float e) {
+  static uint8_t hits = 0; static uint32_t noRespMs = 0, vibMs = 0, runMs = 0; static float gLow = 0;
+  accG = sqrt((float)ax * ax + (float)ay * ay + (float)az * az) / 16384.0f;
+  float hp = gyro - gLow; gLow += (gyro - gLow) * dt / (0.2f + dt);     // pasa-altos de 0,8 Hz
+  vibRms = sqrt(vibRms * vibRms + (hp * hp - vibRms * vibRms) * dt / (0.1f + dt));
+  if (state != RUNNING) { hits = 0; noRespMs = vibMs = 0; runMs = millis(); gLow = gyro; vibRms = 0; return 0; }
+  uint32_t now = millis(); bool guard = now - runMs < GUARD_MS;
+  bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT || accG > CRASH_ACC_HI || accG < CRASH_ACC_LO;
+  hits = golpe ? min(hits + 1, 255) : 0;
+  if (!guard && hits >= CRASH_N) return 6;
+  if (u >= NORESP_U * U_MAX && e > NORESP_ERR) { if (!noRespMs) noRespMs = now; if (now - noRespMs > NORESP_MS) return 7; } else noRespMs = 0;
+  if (!guard && vibRms > VIB_RMS) { if (!vibMs) vibMs = now; if (now - vibMs > VIB_MS) return 8; } else vibMs = 0;
+  return 0;
+}
+
 void controlStep(float dt) {
-  int16_t ay, az, gx;
+  int16_t ax, ay, az, gx;
   static uint8_t imuFails = 0;
-  if (!readRaw(ay, az, gx)) {
+  float gyroPrev = gyro;
+  if (!readRaw(ay, az, gx, &ax)) {
     if (++imuFails >= 10) fault(1);
     motorOff(); return;
   }
@@ -169,6 +201,8 @@ void controlStep(float dt) {
   bool linkOK = millis() - lastLinkMs < LINK_TIMEOUT_MS;
   if (angle < ANGLE_MIN) fault(2);
   if (angle > ANGLE_MAX) fault(3);
+  uint8_t c = checkCrash(ax, ay, az, gyroPrev, dt, err);
+  if (c) fault(c);
   if (state == FAULT || !runReq || !linkOK) {
     if (state != FAULT) state = DISARMED;
     integ = 0; spEff = angle; motorOff(); return;

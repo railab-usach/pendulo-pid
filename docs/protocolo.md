@@ -15,7 +15,7 @@ Líneas de texto ASCII terminadas en `\n`, a 38400 baudios.
 `$T,angulo,error,u,sp,kp,ki,kd,estado,causa`
 
 - `estado`: 0 detenido, 1 en marcha, 2 falla.
-- `causa`: 1 IMU no responde, 2 ángulo bajo −135°, 3 ángulo sobre 135°, 4 IMU no inició, 5 calibración con el brazo en movimiento (exige reiniciar el control).
+- `causa`: 1 IMU no responde, 2 ángulo bajo −135°, 3 ángulo sobre 135°, 4 IMU no inició, 5 calibración con el brazo en movimiento (exige reiniciar el control), 6 golpe, 7 la hélice no empuja, 8 vibración anormal (ADR-0004).
 
 ## Reglas de seguridad
 - Sin mensajes de la pantalla por 0,5 s → motor apagado.

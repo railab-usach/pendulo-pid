@@ -100,7 +100,7 @@ void drawLCD() {
   char l0[17], l1[17], a[8], b[8];
   bool linkOK = millis() - lastTelMs < 500;
   dtostrf(tAng, 5, 1, a);
-  const char *st = !linkOK ? "SIN " : tState == 2 ? (tFault == 1 ? "F-IMU" : tFault == 2 ? "F-MIN" : tFault == 3 ? "F-MAX" : tFault == 5 ? "F-CAL" : "FALLA") : run ? "RUN " : "STOP";
+  const char *st = !linkOK ? "SIN " : tState == 2 ? (tFault == 1 ? "F-IMU" : tFault == 2 ? "F-MIN" : tFault == 3 ? "F-MAX" : tFault == 5 ? "F-CAL" : tFault == 6 ? "F-GOL" : tFault == 7 ? "F-EMP" : tFault == 8 ? "F-VIB" : "FALLA") : run ? "RUN " : "STOP";
   snprintf(l0, 17, "Ang%s %-5s   ", a, st);
   if (millis() < msgUntil) snprintf(l1, 17, "%-16s", msg);
   else if (item <= I_KD) { dtostrf(*vals[item], 6, item == I_SP ? 1 : 2, b); snprintf(l1, 17, ">%s%s u%3d%%", names[item], b, (int)tU); }
