@@ -1,0 +1,47 @@
+# Revisión automática en cada push y pull request (gratis en repos públicos).
+# Si algo falla, GitHub marca la X roja y avisa al autor antes de que llegue al péndulo.
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    name: Compila el firmware (Arduino Uno)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: arduino:avr:uno
+          sketch-paths: |
+            - firmware/pendulo_control
+            - firmware/pendulo_pantalla
+            - firmware/i2c_scanner
+          libraries: |
+            - name: Servo
+            - name: LiquidCrystal I2C
+            - name: Adafruit SSD1306
+            - name: Adafruit GFX Library
+          enable-warnings-report: true
+
+  python:
+    name: Revisa las herramientas de Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          src: herramientas
+          args: check --select E9,F63,F7,F82
+
+  enlaces:
+    name: Revisa los enlaces de la documentación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress '**/*.md'
+          fail: true
