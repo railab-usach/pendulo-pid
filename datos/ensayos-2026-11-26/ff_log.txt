@@ -1,0 +1,8 @@
+telemetria: (1795719194.030922, 0.0, 0.0, 0)
+SP= 10  ang= 10.2  u_eq= 4.13 %  (max u 4.4)
+SP= 20  ang= 20.1  u_eq= 6.72 %  (max u 7.0)
+SP= 30  ang= 29.9  u_eq=11.23 %  (max u 11.6)
+SP= 40  ang= 39.9  u_eq=14.94 %  (max u 15.0)
+SP= 50  ang= 40.1  u_eq=15.00 %  (max u 15.0)
+
+AJUSTE: u_eq = -0.12 + 22.01*sin(theta)   (puntos validos: 3)

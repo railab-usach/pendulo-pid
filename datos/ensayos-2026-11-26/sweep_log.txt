@@ -1,0 +1,16 @@
+telemetria OK
+base           ffb=20   tau=0.12  dlpf=3 rampa=0   SP=24.0 -> costo=36.8 IAE=22.5 sobrepaso=2.7 err=0.2 osc=0.75
+ff22           ffb=22   tau=0.12  dlpf=3 rampa=0   SP=24.0 -> costo=47.4 IAE=27.3 sobrepaso=6.2 err=0.2 osc=0.74
+rampa20        ffb=20   tau=0.12  dlpf=3 rampa=20  SP=24.0 -> costo=52.7 IAE=37.1 sobrepaso=2.5 err=0.1 osc=0.87
+rampa40        ffb=20   tau=0.12  dlpf=3 rampa=40  SP=24.0 -> costo=45.0 IAE=28.6 sobrepaso=3.2 err=0.1 osc=0.88
+tau0.25        ffb=20   tau=0.25  dlpf=3 rampa=0   SP=24.0 -> costo=31.5 IAE=21.3 sobrepaso=2.2 err=0.4 osc=0.44
+tau0.06        ffb=20   tau=0.06  dlpf=3 rampa=0   SP=24.0 -> costo=55.2 IAE=27.1 sobrepaso=4.7 err=0.2 osc=1.48
+dlpf4          ffb=20   tau=0.12  dlpf=4 rampa=0   SP=24.0 -> costo=40.3 IAE=24.6 sobrepaso=3.9 err=0.2 osc=0.74
+dlpf2          ffb=20   tau=0.12  dlpf=2 rampa=0   SP=24.0 -> costo=40.7 IAE=24.2 sobrepaso=3.6 err=0.1 osc=0.84
+base(repite)   ffb=20   tau=0.12  dlpf=3 rampa=0   SP=24.0 -> costo=38.5 IAE=22.5 sobrepaso=3.7 err=0.1 osc=0.78
+
+costo base promedio = 37.6
+combinacion: (20, 0.25, 3, 0)
+FINAL          ffb=20   tau=0.25  dlpf=3 rampa=0   SP=15.0 -> costo=31.2 IAE=20.8 sobrepaso=2.4 err=0.8 osc=0.28
+FINAL          ffb=20   tau=0.25  dlpf=3 rampa=0   SP=24.0 -> costo=31.9 IAE=20.7 sobrepaso=2.0 err=0.4 osc=0.50
+FINAL          ffb=20   tau=0.25  dlpf=3 rampa=0   SP=35.0 -> costo=30.5 IAE=24.8 sobrepaso=1.2 err=0.4 osc=0.21

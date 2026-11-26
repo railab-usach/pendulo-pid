@@ -1,0 +1,7 @@
+Ganancias Kp=0.029 Ki=0.1 Kd=0.049
+SP    0->15  sobrepaso= 1.9  asentamiento(±1°)= 9.9 s  err_final=0.95  temblor=0.33  u=5.9%
+SP   15->30  sobrepaso= 1.8  asentamiento(±1°)= 7.8 s  err_final=0.17  temblor=1.03  u=10.9%
+SP   30->20  sobrepaso= 0.0  asentamiento(±1°)= 4.5 s  err_final=0.46  temblor=0.22  u=6.1%
+SP   20->35  sobrepaso= 0.1  asentamiento(±1°)= 7.2 s  err_final=1.23  temblor=0.81  u=12.8%
+SP   35->10  sobrepaso= 1.0  asentamiento(±1°)= 3.6 s  err_final=0.11  temblor=0.44  u=3.6%
+SP   10->24  sobrepaso= 2.3  asentamiento(±1°)=51.0 s  err_final=0.22  temblor=0.29  u=7.6%  deriva(10s->60s)=-0.70°

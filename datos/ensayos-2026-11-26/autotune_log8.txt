@@ -1,0 +1,35 @@
+Esperando arranque del control (calibra colgando 2 s + arma ESC 3 s)...
+OK telemetria: ang=-66.5
+   Partida: Kp=0.029 Ki=0.100 Kd=0.049
+
+[2] Ensayos de escalon desde colgando (10 s + 6 s de descanso c/u)
+   Kp=0.029 Ki=0.100 Kd=0.049 -> costo=801.4 IAE=541.1 sobrepaso=0.0 err_final=51.2 osc=0.28 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.049 -> costo=792.8 IAE=535.5 sobrepaso=0.0 err_final=50.5 osc=0.33 sat=90%
+   Kp=0.028 Ki=0.100 Kd=0.049 -> costo=794.4 IAE=534.6 sobrepaso=0.0 err_final=50.9 osc=0.34 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.034 -> costo=806.0 IAE=542.3 sobrepaso=0.0 err_final=51.7 osc=0.34 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.069 -> costo=825.1 IAE=541.3 sobrepaso=0.0 err_final=52.0 osc=1.57 sat=89%
+   Kp=0.020 Ki=0.050 Kd=0.049 -> costo=805.3 IAE=546.9 sobrepaso=0.0 err_final=50.8 osc=0.29 sat=80%
+   Kp=0.020 Ki=0.150 Kd=0.049 -> costo=793.3 IAE=532.9 sobrepaso=0.0 err_final=50.8 osc=0.44 sat=91%
+   Mejor tras ronda 1: Kp=0.020 Ki=0.100 Kd=0.049 costo=792.8
+   Kp=0.014 Ki=0.100 Kd=0.049 -> costo=790.3 IAE=532.3 sobrepaso=0.0 err_final=50.5 osc=0.37 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.049 -> costo=777.5 IAE=524.6 sobrepaso=0.0 err_final=49.5 osc=0.36 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.034 -> costo=780.2 IAE=528.7 sobrepaso=0.0 err_final=49.4 osc=0.30 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.069 -> costo=778.2 IAE=527.4 sobrepaso=0.0 err_final=49.2 osc=0.32 sat=89%
+   Kp=0.020 Ki=0.050 Kd=0.049 -> costo=794.3 IAE=540.1 sobrepaso=0.0 err_final=49.5 osc=0.45 sat=79%
+   Kp=0.020 Ki=0.150 Kd=0.049 -> costo=787.0 IAE=527.6 sobrepaso=0.0 err_final=49.9 osc=0.67 sat=91%
+   Mejor tras ronda 2: Kp=0.020 Ki=0.100 Kd=0.049 costo=777.5
+   Kp=0.014 Ki=0.100 Kd=0.049 -> costo=786.1 IAE=529.8 sobrepaso=0.0 err_final=50.1 osc=0.38 sat=90%
+   Kp=0.028 Ki=0.100 Kd=0.049 -> costo=783.4 IAE=530.3 sobrepaso=0.0 err_final=49.7 osc=0.30 sat=90%
+   Kp=0.020 Ki=0.100 Kd=0.034 -> costo=791.9 IAE=535.2 sobrepaso=0.0 err_final=50.0 osc=0.45 sat=89%
+   Kp=0.020 Ki=0.100 Kd=0.069 -> costo=779.1 IAE=523.4 sobrepaso=0.0 err_final=49.8 osc=0.45 sat=89%
+   Kp=0.020 Ki=0.050 Kd=0.049 -> costo=793.4 IAE=539.7 sobrepaso=0.0 err_final=49.5 osc=0.41 sat=80%
+   Kp=0.020 Ki=0.150 Kd=0.049 -> costo=774.2 IAE=522.0 sobrepaso=0.0 err_final=49.5 osc=0.32 sat=91%
+   Mejor tras ronda 3: Kp=0.020 Ki=0.150 Kd=0.049 costo=774.2
+
+[V] Validacion SP=15.0
+   Kp=0.020 Ki=0.150 Kd=0.049 -> costo=645.8 IAE=439.5 sobrepaso=0.0 err_final=40.5 osc=0.26 sat=89%
+
+[V] Validacion SP=35.0
+   Kp=0.020 Ki=0.150 Kd=0.049 -> costo=933.5 IAE=624.4 sobrepaso=0.0 err_final=60.4 osc=0.46 sat=93%
+
+GUARDADO en EEPROM: SP=24.0 Kp=0.02 Ki=0.15 Kd=0.049

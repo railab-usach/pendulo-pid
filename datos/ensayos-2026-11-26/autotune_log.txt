@@ -1,0 +1,25 @@
+Esperando arranque del control (calibra colgando 2 s + arma ESC 3 s)...
+OK telemetria: ang=-0.0
+
+[1] Ensayo de rele (Kp=30): oscilacion en torno a 24 grados, 14 s
+   Tu=1.04 s  amplitud=50.6 grados  Ku=0.126 %/grado
+   Partida: Kp=0.057 Ki=0.025 Kd=0.009
+
+[2] Ensayos de escalon desde colgando (10 s + 6 s de descanso c/u)
+   Kp=0.057 Ki=0.025 Kd=0.009 -> costo=276.2 IAE=187.6 sobrepaso=0.0 err_final=12.1 osc=1.88 sat=0%
+   Kp=0.040 Ki=0.025 Kd=0.009 -> costo=266.8 IAE=191.8 sobrepaso=0.0 err_final=13.5 osc=0.51 sat=0%
+   Kp=0.056 Ki=0.025 Kd=0.009 -> costo=258.1 IAE=182.6 sobrepaso=0.0 err_final=13.5 osc=0.52 sat=0%
+   Kp=0.056 Ki=0.025 Kd=0.017 -> costo=258.8 IAE=184.4 sobrepaso=0.0 err_final=13.6 osc=0.44 sat=0%
+   Kp=0.056 Ki=0.025 Kd=0.005 -> costo=258.5 IAE=183.1 sobrepaso=0.0 err_final=13.7 osc=0.47 sat=0%
+   Kp=0.056 Ki=0.050 Kd=0.009 -> costo=152.6 IAE=124.6 sobrepaso=0.0 err_final=2.7 osc=0.95 sat=0%
+   Kp=0.056 Ki=0.025 Kd=0.009 -> costo=255.2 IAE=181.4 sobrepaso=0.0 err_final=12.9 osc=0.63 sat=0%
+   Mejor tras ronda 1: Kp=0.056 Ki=0.050 Kd=0.009 costo=152.6
+   Kp=0.039 Ki=0.050 Kd=0.009 -> costo=155.0 IAE=128.2 sobrepaso=0.0 err_final=3.1 osc=0.77 sat=0%
+   Kp=0.078 Ki=0.050 Kd=0.009 -> costo=136.0 IAE=107.0 sobrepaso=0.8 err_final=1.9 osc=1.26 sat=0%
+   Kp=0.078 Ki=0.050 Kd=0.017 -> costo=150.8 IAE=111.6 sobrepaso=0.0 err_final=5.5 osc=0.79 sat=0%
+   Kp=0.078 Ki=0.050 Kd=0.005 -> costo=154.0 IAE=107.5 sobrepaso=0.1 err_final=5.4 osc=1.30 sat=0%
+   Kp=0.078 Ki=0.100 Kd=0.009 -> costo=86.6 IAE=67.3 sobrepaso=1.1 err_final=1.1 osc=0.87 sat=0%
+   Kp=0.078 Ki=0.050 Kd=0.009 -> costo=152.9 IAE=111.2 sobrepaso=0.0 err_final=6.2 osc=0.72 sat=0%
+   Mejor tras ronda 2: Kp=0.078 Ki=0.100 Kd=0.009 costo=86.6
+
+GUARDADO en EEPROM: SP=24.0 Kp=0.08 Ki=0.1 Kd=0.01
