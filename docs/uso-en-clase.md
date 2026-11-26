@@ -18,13 +18,24 @@ La OLED grafica el **error = SP − ángulo** (escala ±30°). La LCD muestra el
 ## Experimentos sugeridos
 Parte siempre de los mejores valores (SP 24°, Kp 0.029, Ki 0.1, Kd 0.049) y cambia **uno a la vez**:
 1. **Ki = 0**: el brazo se queda corto del SP; la parte proporcional sola no basta para sostenerlo.
-2. **Ki = 0.4**: llega más rápido pero se pasa y oscila.
-3. **Kd = 0**: más oscilación al cambiar el SP.
-4. **Kp × 3**: reacciona más fuerte; mira el gráfico del error.
+2. **Ki = 0.30** (el máximo): llega más rápido pero se pasa más.
+3. **Kd = 0.020** (el mínimo): más oscilación al cambiar el SP.
+4. **Kp = 0.060** (el doble): reacciona más fuerte; mira el gráfico del error.
 5. **Cambia el SP en marcha** (15° → 30° → 20°) y mide cuánto tarda en asentarse.
 
 Al terminar, «Cargar mejores» devuelve los valores de referencia.
 
+## Rangos que permite el menú
+Pensados para ferias: cualquiera puede mover los valores sin que el péndulo se descontrole. El UNO de control los impone aunque la orden venga del PC ([ADR-0005](decisiones/0005-rangos-seguros-del-menu.md)).
+
+| Parámetro | Mínimo | Máximo | Paso de + / − | Valor de referencia |
+|---|---|---|---|---|
+| SP | 0° | 35° | 1° | 24° |
+| Kp | 0 | 0.060 | 0.002 | 0.029 |
+| Ki | 0 | 0.30 | 0.01 | 0.10 |
+| Kd | 0.020 | 0.100 | 0.005 | 0.049 |
+
 ## Límites
-- SP entre 0° y 40°: con el tope de 15 % el motor no sostiene más arriba.
+- SP hasta 35°: con el tope de 15 % el motor sostiene ~40°; se deja margen.
+- Kd nunca baja de 0.020: siempre queda algo de freno contra la oscilación.
 - La hélice solo empuja hacia un lado: no se puede sostener un SP negativo.

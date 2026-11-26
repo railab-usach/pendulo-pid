@@ -18,7 +18,7 @@ Adafruit_SSD1306 oled(128, 32, &Wire, -1);
 SoftwareSerial link(2, 3);
 
 // Parametros que edita el alumno
-float sp = 45, kp = 0, ki = 0, kd = 0;
+float sp = 24, kp = 0.029f, ki = 0.1f, kd = 0.049f;
 bool run = false, synced = false;
 // Telemetria del control
 float tAng = 0, tErr = 0, tU = 0; int tState = -1, tFault = 0;
@@ -28,8 +28,12 @@ uint32_t lastTelMs = 0;
 enum Item { I_SP, I_KP, I_KI, I_KD, I_LOAD, I_SAVE, N_ITEMS };
 uint8_t item = I_SP;
 const char *names[] = {"SP ", "Kp ", "Ki ", "Kd ", "Cargar mejores", "Guardar mejores"};
-const float steps[] = {1.0f, 0.1f, 0.05f, 0.02f};
-const float maxs[]  = {40.0f, 20.0f, 20.0f, 20.0f};
+// Rangos seguros para ferias y clases (ADR-0005). Deben calzar con los limites del UNO de control.
+//                      SP     Kp      Ki     Kd
+const float steps[] = {1.0f,  0.002f, 0.01f, 0.005f};
+const float mins[]  = {0.0f,  0.0f,   0.0f,  0.020f};
+const float maxs[]  = {35.0f, 0.060f, 0.30f, 0.100f};
+const uint8_t decs[] = {0, 3, 2, 3};   // decimales en la LCD
 float *vals[] = {&sp, &kp, &ki, &kd};
 char msg[17] = ""; uint32_t msgUntil = 0;
 
@@ -55,7 +59,7 @@ void flash(const char *m) { strncpy(msg, m, 16); msg[16] = 0; msgUntil = millis(
 void adjust(int8_t dir) {
   if (item <= I_KD) {
     float &v = *vals[item];
-    v = constrain(v + dir * steps[item], 0.0f, maxs[item]);
+    v = constrain(round((v + dir * steps[item]) / steps[item]) * steps[item], mins[item], maxs[item]);
   } else if (dir > 0 && item == I_LOAD) {
     link.println(F("$L")); synced = false; run = false; flash("Mejores cargadas");
   } else if (dir > 0 && item == I_SAVE) {
@@ -67,9 +71,9 @@ void sendCmd() {
   if (!synced) { link.println(F("$H")); return; }  // latido mientras no hay datos del control
   link.print(F("$C,"));
   link.print(sp, 1); link.print(',');
-  link.print(kp, 2); link.print(',');
-  link.print(ki, 2); link.print(',');
-  link.print(kd, 2); link.print(',');
+  link.print(kp, 3); link.print(',');
+  link.print(ki, 3); link.print(',');
+  link.print(kd, 3); link.print(',');
   link.println(run ? 1 : 0);
 }
 
@@ -81,7 +85,7 @@ void handleLine(char *s) {
   if (k < 8) return;
   tAng = v[0]; tErr = v[1]; tU = v[2]; tState = (int)v[7]; tFault = k > 8 ? (int)v[8] : 0;
   lastTelMs = millis();
-  if (!synced) { sp = v[3]; kp = v[4]; ki = v[5]; kd = v[6]; synced = true; }  // el control manda al inicio
+  if (!synced) { sp = v[3]; kp = v[4]; ki = v[5]; kd = v[6]; for (uint8_t i = 0; i < 4; i++) *vals[i] = constrain(*vals[i], mins[i], maxs[i]); synced = true; }  // el control manda al inicio
   if (tState == 2) run = false;  // falla: hay que volver a dar PLAY
   plot[plotHead] = (int8_t)constrain(tErr / E_RANGE * 8.0f, -8, 8);
   plotHead = (plotHead + 1) & 127;
@@ -103,7 +107,7 @@ void drawLCD() {
   const char *st = !linkOK ? "SIN " : tState == 2 ? (tFault == 1 ? "F-IMU" : tFault == 2 ? "F-MIN" : tFault == 3 ? "F-MAX" : tFault == 5 ? "F-CAL" : tFault == 6 ? "F-GOL" : tFault == 7 ? "F-EMP" : tFault == 8 ? "F-VIB" : "FALLA") : run ? "RUN " : "STOP";
   snprintf(l0, 17, "Ang%s %-5s   ", a, st);
   if (millis() < msgUntil) snprintf(l1, 17, "%-16s", msg);
-  else if (item <= I_KD) { dtostrf(*vals[item], 6, item == I_SP ? 1 : 2, b); snprintf(l1, 17, ">%s%s u%3d%%", names[item], b, (int)tU); }
+  else if (item <= I_KD) { dtostrf(*vals[item], 6, decs[item], b); snprintf(l1, 17, ">%s%s u%3d%%", names[item], b, (int)tU); }
   else snprintf(l1, 17, ">%-15s", names[item]);
   lcd.setCursor(0, 0); lcd.print(l0);
   lcd.setCursor(0, 1); lcd.print(l1);

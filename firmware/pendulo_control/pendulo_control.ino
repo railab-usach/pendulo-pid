@@ -19,8 +19,11 @@ const uint32_t ESC_ARM_MS = 3000;
 const float    U_MAX = 100.0f * (ESC_SAFE_MAX_US - ESC_MIN_US) / (ESC_FULL_US - ESC_MIN_US); // % maximo
 float FF_A = 0.0f, FF_B = 18.0f;   // u_ff = FF_A + FF_B*sin(SP) [%]; medido u_eq = 22*sin; 18 gano en barrido 2026-11-26. Ajustable con $X
 const float    ANGLE_MIN = -135.0f, ANGLE_MAX = 135.0f;   // fuera de esto -> FALLA
-const float    SP_MIN = 0.0f, SP_MAX = 40.0f;   // con tope 15 % el brazo no sostiene mas de ~40 grados
-const float    K_MAX = 20.0f;
+// Rangos seguros (ADR-0005): el control los impone aunque la orden venga del PC o de otra pantalla.
+const float    SP_MIN = 0.0f, SP_MAX = 35.0f;   // con tope 15 % sostiene ~40 grados; 35 deja margen
+const float    KP_MIN = 0.0f,  KP_MAX = 0.060f;
+const float    KI_MIN = 0.0f,  KI_MAX = 0.30f;
+const float    KD_MIN = 0.020f, KD_MAX = 0.100f;   // Kd minimo: siempre algo de amortiguamiento
 const float    I_LIMIT = 200.0f;          // limite del estado integral (grado*s)
 const uint32_t LINK_TIMEOUT_MS = 500;     // sin noticias de la pantalla -> motor apagado
 const uint32_t TELEM_MS = 50;             // 20 Hz
@@ -46,7 +49,7 @@ const float    SIGN = -1.0f;              // +angulo = hacia donde empuja la hel
 // ---------- Estado ----------
 struct Params { uint16_t magic; float sp, kp, ki, kd; };
 const uint16_t MAGIC = 0xB1D4;   // cambiar invalida lo guardado en EEPROM
-Params P = {MAGIC, 24.0f, 0.10f, 0.0f, 0.02f};   // valores de partida para ajustar (2026-11-26)
+Params P = {MAGIC, 24.0f, 0.029f, 0.1f, 0.049f};   // ganancias del ajuste 2026-11-26 si la EEPROM esta vacia
 bool runReq = false;
 enum State : uint8_t { DISARMED = 0, RUNNING = 1, FAULT = 2 };
 State state = DISARMED;
@@ -111,7 +114,10 @@ bool calibrate() {
 // ---------- EEPROM ----------
 void loadBest() {
   Params e; EEPROM.get(0, e);
-  if (e.magic == MAGIC && !isnan(e.kp) && !isnan(e.ki) && !isnan(e.kd) && !isnan(e.sp)) P = e;
+  if (e.magic == MAGIC && !isnan(e.kp) && !isnan(e.ki) && !isnan(e.kd) && !isnan(e.sp)) {
+    P = e; P.sp = constrain(P.sp, SP_MIN, SP_MAX); P.kp = constrain(P.kp, KP_MIN, KP_MAX);
+    P.ki = constrain(P.ki, KI_MIN, KI_MAX); P.kd = constrain(P.kd, KD_MIN, KD_MAX);
+  }
 }
 void saveBest() { P.magic = MAGIC; EEPROM.put(0, P); }
 
@@ -145,9 +151,9 @@ void handleLine(char *s) {
   while (tok && k < 5) { v[k++] = atof(tok); tok = strtok(NULL, ","); }
   if (k != 5) return;
   P.sp = constrain(v[0], SP_MIN, SP_MAX);
-  P.kp = constrain(v[1], 0, K_MAX);
-  P.ki = constrain(v[2], 0, K_MAX);
-  P.kd = constrain(v[3], 0, K_MAX);
+  P.kp = constrain(v[1], KP_MIN, KP_MAX);
+  P.ki = constrain(v[2], KI_MIN, KI_MAX);
+  P.kd = constrain(v[3], KD_MIN, KD_MAX);
   bool r = v[4] > 0.5f;
   if (!r && state == FAULT && faultCode != 5) { state = DISARMED; faultCode = 0; }  // STOP limpia la falla
   runReq = r;
@@ -167,9 +173,9 @@ void sendTelemetry() {
   Serial.print(err, 1);   Serial.print(',');
   Serial.print(u, 1);     Serial.print(',');
   Serial.print(P.sp, 1);  Serial.print(',');
-  Serial.print(P.kp, 2);  Serial.print(',');
-  Serial.print(P.ki, 2);  Serial.print(',');
-  Serial.print(P.kd, 2);  Serial.print(',');
+  Serial.print(P.kp, 3);  Serial.print(',');
+  Serial.print(P.ki, 3);  Serial.print(',');
+  Serial.print(P.kd, 3);  Serial.print(',');
   Serial.print(state); Serial.print(','); Serial.println(faultCode);
 }
 
