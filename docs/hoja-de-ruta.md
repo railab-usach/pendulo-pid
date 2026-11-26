@@ -21,6 +21,7 @@ flowchart LR
 | 5 | Cables | Provisorios, con tensión | Silicona AWG 18, con alivio de tensión en el pivote | Pendiente (falta comprar) |
 | 6 | Fuente | 12 V con OCP 4,8 A | Fuente de 12 V ≥ 10 A con conector XT60 | Pendiente |
 | 7 | Caja para los 2 UNO | Placas sueltas en la mesa | Caja 3D con botones, pantallas y bornera | Pendiente; **STL en un PC del RAI Lab sin red** |
+| 9 | Prototipo blindado | Hay que soltar D0 para cargar código | Cargar y conectarse sin tocar cables ([issue #1](https://github.com/railab-usach/pendulo-pid/issues/1)) | Por evaluar |
 | 8 | ESC bidireccional | Solo empuja hacia un lado | Empuje en ambos sentidos (frenar con la hélice) | Para evaluar |
 
 ## 1. Cable del motor: cálculo teórico
