@@ -8,9 +8,9 @@
 ## Menú
 | Botón | Hace |
 |---|---|
-| MODE | Cambia de ítem: SP, Kp, Ki, Kd, «Cargar mejores», «Guardar mejores» |
+| MODE | Cambia de ítem: SP, Kp, Ki, Kd, «Restablecer» |
 | + / − | Ajusta el valor; mantener presionado repite |
-| + en «Cargar/Guardar mejores» | Ejecuta la acción |
+| + en «Restablecer» | Vuelve a los valores óptimos (SP 24°, Kp 0.029, Ki 0.1, Kd 0.049) |
 | PLAY | Arranca o detiene el motor |
 
 La OLED grafica el **error = SP − ángulo** (escala ±30°). La LCD muestra el ángulo, el estado y `u`, el acelerador en %.
@@ -23,7 +23,7 @@ Parte siempre de los mejores valores (SP 24°, Kp 0.029, Ki 0.1, Kd 0.049) y cam
 4. **Kp = 0.060** (el doble): reacciona más fuerte; mira el gráfico del error.
 5. **Cambia el SP en marcha** (15° → 30° → 20°) y mide cuánto tarda en asentarse.
 
-Al terminar, «Cargar mejores» devuelve los valores de referencia.
+Al terminar, «Restablecer» + **+** devuelve los valores óptimos, aunque el motor esté andando.
 
 ## Rangos que permite el menú
 Pensados para ferias: cualquiera puede mover los valores sin que el péndulo se descontrole. El UNO de control los impone aunque la orden venga del PC ([ADR-0005](decisiones/0005-rangos-seguros-del-menu.md)).

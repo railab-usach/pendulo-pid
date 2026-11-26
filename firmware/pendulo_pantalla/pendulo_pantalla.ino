@@ -25,9 +25,11 @@ float tAng = 0, tErr = 0, tU = 0; int tState = -1, tFault = 0;
 uint32_t lastTelMs = 0;
 
 // Menu
-enum Item { I_SP, I_KP, I_KI, I_KD, I_LOAD, I_SAVE, N_ITEMS };
+enum Item { I_SP, I_KP, I_KI, I_KD, I_RESET, N_ITEMS };
 uint8_t item = I_SP;
-const char *names[] = {"SP ", "Kp ", "Ki ", "Kd ", "Cargar mejores", "Guardar mejores"};
+const char *names[] = {"SP ", "Kp ", "Ki ", "Kd ", "Restablecer +"};
+// Valores optimos del ajuste 2026-11-26 (ADR-0003/0005). "Restablecer" vuelve a estos.
+const float OPT[] = {24.0f, 0.029f, 0.1f, 0.049f};
 // Rangos seguros para ferias y clases (ADR-0005). Deben calzar con los limites del UNO de control.
 //                      SP     Kp      Ki     Kd
 const float steps[] = {1.0f,  0.002f, 0.01f, 0.005f};
@@ -60,10 +62,9 @@ void adjust(int8_t dir) {
   if (item <= I_KD) {
     float &v = *vals[item];
     v = constrain(round((v + dir * steps[item]) / steps[item]) * steps[item], mins[item], maxs[item]);
-  } else if (dir > 0 && item == I_LOAD) {
-    link.println(F("$L")); synced = false; run = false; flash("Mejores cargadas");
-  } else if (dir > 0 && item == I_SAVE) {
-    link.println(F("$S")); flash("Guardadas!");
+  } else if (dir > 0 && item == I_RESET) {
+    for (uint8_t i = 0; i < 4; i++) *vals[i] = OPT[i];
+    sendCmd(); flash("Optimos listos");
   }
 }
 
