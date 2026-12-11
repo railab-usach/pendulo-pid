@@ -94,20 +94,22 @@ bool initIMU() {
 // Calibracion: exige brazo QUIETO (gyro con poca dispersion y acelerometro estable). Reintenta hasta 10 veces.
 bool calibrate() {
   for (uint8_t intento = 0; intento < 10; intento++) {
-    float sg = 0, sg2 = 0, sa = 0, amin = 999, amax = -999; uint16_t n = 0, malas = 0;
+    float sg = 0, sg2 = 0, sa = 0, amin = 999, amax = -999; uint16_t n = 0, malas = 0; float a0 = 0;
     while (n < 300) {
       if (malas > 50) return false;   // IMU sin responder: no quedarse pegado (antes colgaba sin telemetria)
       int16_t ay, az, gx;
       esc.writeMicroseconds(ESC_MIN_US);
       if (readRaw(ay, az, gx)) {
         float a = accAngle(ay, az);
+        if (n == 0) a0 = a;
+        a -= a0; while (a > 180) a -= 360; while (a < -180) a += 360;  // relativo a la 1a lectura: no salta en +-180
         sg += gx; sg2 += (float)gx * gx; sa += a; n++;
         if (a < amin) amin = a; if (a > amax) amax = a;
       } else malas++;
       delay(5);
     }
     float mean = sg / n, sdDps = sqrt(max(0.0f, sg2 / n - mean * mean)) / 131.0f;
-    if (sdDps < 1.5f && amax - amin < 4.0f) { gyroBias = mean; accZero = sa / n; angle = 0; return true; }
+    if (sdDps < 1.5f && amax - amin < 4.0f) { gyroBias = mean; accZero = a0 + sa / n; angle = 0; return true; }
   }
   return false;
 }
