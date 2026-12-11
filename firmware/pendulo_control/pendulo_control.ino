@@ -94,15 +94,16 @@ bool initIMU() {
 // Calibracion: exige brazo QUIETO (gyro con poca dispersion y acelerometro estable). Reintenta hasta 10 veces.
 bool calibrate() {
   for (uint8_t intento = 0; intento < 10; intento++) {
-    float sg = 0, sg2 = 0, sa = 0, amin = 999, amax = -999; uint16_t n = 0;
+    float sg = 0, sg2 = 0, sa = 0, amin = 999, amax = -999; uint16_t n = 0, malas = 0;
     while (n < 300) {
+      if (malas > 50) return false;   // IMU sin responder: no quedarse pegado (antes colgaba sin telemetria)
       int16_t ay, az, gx;
       esc.writeMicroseconds(ESC_MIN_US);
       if (readRaw(ay, az, gx)) {
         float a = accAngle(ay, az);
         sg += gx; sg2 += (float)gx * gx; sa += a; n++;
         if (a < amin) amin = a; if (a > amax) amax = a;
-      }
+      } else malas++;
       delay(5);
     }
     float mean = sg / n, sdDps = sqrt(max(0.0f, sg2 / n - mean * mean)) / 131.0f;
@@ -254,7 +255,7 @@ void setup() {
   Wire.begin(); Wire.setClock(100000); Wire.setWireTimeout(3000, true);
   loadBest();
   if (!initIMU()) fault(4);
-  if (!calibrate()) fault(5);   // 5 = brazo no quedo quieto al calibrar
+  else if (!calibrate()) { int16_t a, b, c; fault(readRaw(a, b, c) ? 5 : 1); }  // 1 = IMU dejo de responder   // 5 = brazo no quedo quieto al calibrar
   uint32_t t0 = millis();
   while (millis() - t0 < ESC_ARM_MS) { esc.writeMicroseconds(ESC_MIN_US); delay(20); }
 }
