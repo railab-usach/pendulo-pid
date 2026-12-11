@@ -30,7 +30,7 @@ const uint32_t TELEM_MS = 50;             // 20 Hz
 // ---- Deteccion de choque o rotura (ADR 0004, propuesta: umbrales por validar en banco) ----
 const float    CRASH_DGYRO = 150.0f;      // salto de gyro en un paso de 5 ms [grados/s] (= 30 000 grados/s^2)
 const float    CRASH_GYRO_SAT = 240.0f;   // gyro cerca de su tope de 250 grados/s
-const float    CRASH_ACC_HI = 1.8f, CRASH_ACC_LO = 0.3f;   // |aceleracion| fuera de esto [g] = golpe o caida libre
+const float    CRASH_ACC_HI = 2.5f, CRASH_ACC_LO = 0.3f;   // |aceleracion| fuera de esto [g] = golpe o caida libre
 const uint8_t  CRASH_N = 2;               // eventos de golpe dentro de CRASH_WIN pasos para confirmar
 const uint8_t  CRASH_WIN = 20;            // ventana de 20 pasos = 100 ms
 const float    NORESP_U = 0.9f;           // u sobre 90 % del tope...
@@ -194,7 +194,7 @@ uint8_t checkCrash(int16_t ax, int16_t ay, int16_t az, float gyroPrev, float dt,
   vibRms = sqrt(vibRms * vibRms + (hp * hp - vibRms * vibRms) * dt / (0.1f + dt));
   if (state != RUNNING) { hits = win = 0; noRespMs = vibMs = 0; runMs = millis(); gLow = gyro; vibRms = 0; return 0; }
   uint32_t now = millis(); bool guard = now - runMs < GUARD_MS;
-  bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT || accG > CRASH_ACC_HI || accG < CRASH_ACC_LO;
+  bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT || accG < CRASH_ACC_LO;   // sin |a| alta: la vibracion del motor da 2,5-2,7 g sin golpe (banco 11 dic)
   if (golpe) { if (hits < 255) hits++; win = CRASH_WIN; } else if (win && !--win) hits = 0;
   if (!guard && hits >= CRASH_N) return 6;
   if (u >= NORESP_U * U_MAX && e > NORESP_ERR) { if (!noRespMs) noRespMs = now; if (now - noRespMs > NORESP_MS) return 7; } else noRespMs = 0;

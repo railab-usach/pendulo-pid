@@ -46,3 +46,6 @@ Un escalón solo tiene salto en sus bordes, por eso se cuentan eventos en una ve
 - Un ESC bidireccional o un sensor de RPM (hoja de ruta) permitirían reemplazar la regla 7 por una medición directa.
 
 Relacionado: [índice de decisiones](README.md) · [hoja de ruta](../hoja-de-ruta.md)
+
+## Cambio del 2026-12-11
+En el banco, al subir el SP de 20 a 28° o mantener 35° (u cerca del tope), la vibración del motor da |a| de 1,9 a 2,7 g sin golpe, mientras el salto de gyro no pasa de 10 °/s. Eso disparaba F-GOL falsas. Se quitó el criterio |a| > CRASH_ACC_HI; el golpe se detecta por salto de gyro, gyro saturado o caída libre. `prueba_fallas.py` sigue 8/8 y dos secuencias 10→20→28→35→15→35° quedaron sin falsas alarmas. La pantalla ahora deja la falla fija en la LCD hasta confirmarla con PLAY.

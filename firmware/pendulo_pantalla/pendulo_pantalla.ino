@@ -22,6 +22,7 @@ float sp = 24, kp = 0.029f, ki = 0.1f, kd = 0.049f;
 bool run = false, synced = false;
 // Telemetria del control
 float tAng = 0, tErr = 0, tU = 0; int tState = -1, tFault = 0;
+int latched = 0;   // ultima falla: queda en la LCD hasta confirmarla con PLAY
 uint32_t lastTelMs = 0;
 
 // Menu
@@ -87,7 +88,7 @@ void handleLine(char *s) {
   tAng = v[0]; tErr = v[1]; tU = v[2]; tState = (int)v[7]; tFault = k > 8 ? (int)v[8] : 0;
   lastTelMs = millis();
   if (!synced) { sp = v[3]; kp = v[4]; ki = v[5]; kd = v[6]; for (uint8_t i = 0; i < 4; i++) *vals[i] = constrain(*vals[i], mins[i], maxs[i]); synced = true; }  // el control manda al inicio
-  if (tState == 2) run = false;  // falla: hay que volver a dar PLAY
+  if (tState == 2) { run = false; if (tFault) latched = tFault; }  // falla: queda fija hasta confirmar con PLAY
   plot[plotHead] = (int8_t)constrain(tErr / E_RANGE * 8.0f, -8, 8);
   plotHead = (plotHead + 1) & 127;
 }
@@ -105,7 +106,8 @@ void drawLCD() {
   char l0[17], l1[17], a[8], b[8];
   bool linkOK = millis() - lastTelMs < 500;
   dtostrf(tAng, 5, 1, a);
-  const char *st = !linkOK ? "SIN " : tState == 2 ? (tFault == 1 ? "F-IMU" : tFault == 2 ? "F-MIN" : tFault == 3 ? "F-MAX" : tFault == 5 ? "F-CAL" : tFault == 6 ? "F-GOL" : tFault == 7 ? "F-EMP" : tFault == 8 ? "F-VIB" : "FALLA") : run ? "RUN " : "STOP";
+  int f = latched ? latched : (tState == 2 ? tFault : 0);
+  const char *st = !linkOK ? "SIN " : f ? (f == 1 ? "F-IMU" : f == 2 ? "F-MIN" : f == 3 ? "F-MAX" : f == 5 ? "F-CAL" : f == 6 ? "F-GOL" : f == 7 ? "F-EMP" : f == 8 ? "F-VIB" : "FALLA") : run ? "RUN " : "STOP";
   snprintf(l0, 17, "Ang%s %-5s   ", a, st);
   if (millis() < msgUntil) snprintf(l1, 17, "%-16s", msg);
   else if (item <= I_KD) { dtostrf(*vals[item], 6, decs[item], b); snprintf(l1, 17, ">%s%s u%3d%%", names[item], b, (int)tU); }
@@ -142,7 +144,7 @@ void loop() {
   static uint32_t tCmd = 0, tLcd = 0, tOled = 0;
   pollLink();
   if (pressed(0, false)) item = (item + 1) % N_ITEMS;
-  if (pressed(1, false)) { if (synced) run = !run; sendCmd(); }
+  if (pressed(1, false)) { if (latched) latched = 0; else if (synced) run = !run; sendCmd(); }  // con falla, PLAY solo la confirma
   if (pressed(2, true)) adjust(+1);
   if (pressed(3, true)) adjust(-1);
   uint32_t now = millis();
