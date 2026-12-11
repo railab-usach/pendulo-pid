@@ -14,13 +14,13 @@ const uint32_t LINK_BAUD = 38400;
 const uint32_t LOOP_US = 5000;            // 200 Hz
 const uint16_t ESC_MIN_US = 1000;
 const uint16_t ESC_FULL_US = 2000;
-const uint16_t ESC_SAFE_MAX_US = 1150;    // 15 % (Camilo 2026-11-26: motor sobrado). Subir si no alcanza el SP
+const uint16_t ESC_SAFE_MAX_US = 1250;    // 25 % (11 dic: 45 grados piden ~18 %)
 const uint32_t ESC_ARM_MS = 3000;
 const float    U_MAX = 100.0f * (ESC_SAFE_MAX_US - ESC_MIN_US) / (ESC_FULL_US - ESC_MIN_US); // % maximo
 float FF_A = 0.0f, FF_B = 18.0f;   // u_ff = FF_A + FF_B*sin(SP) [%]; medido u_eq = 22*sin; 18 gano en barrido 2026-11-26. Ajustable con $X
 const float    ANGLE_MIN = -135.0f, ANGLE_MAX = 135.0f;   // fuera de esto -> FALLA
 // Rangos seguros (ADR-0005): el control los impone aunque la orden venga del PC o de otra pantalla.
-const float    SP_MIN = 0.0f, SP_MAX = 35.0f;   // con tope 15 % sostiene ~40 grados; 35 deja margen
+const float    SP_MIN = 0.0f, SP_MAX = 45.0f;   // 11 dic: 45 grados con u ~18 %, tope 25 % deja margen
 const float    KP_MIN = 0.0f,  KP_MAX = 0.060f;
 const float    KI_MIN = 0.0f,  KI_MAX = 0.30f;
 const float    KD_MIN = 0.020f, KD_MAX = 0.100f;   // Kd minimo: siempre algo de amortiguamiento

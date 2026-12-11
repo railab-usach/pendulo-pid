@@ -35,7 +35,7 @@ const float OPT[] = {24.0f, 0.029f, 0.1f, 0.049f};
 //                      SP     Kp      Ki     Kd
 const float steps[] = {1.0f,  0.002f, 0.01f, 0.005f};
 const float mins[]  = {0.0f,  0.0f,   0.0f,  0.020f};
-const float maxs[]  = {35.0f, 0.060f, 0.30f, 0.100f};
+const float maxs[]  = {45.0f, 0.060f, 0.30f, 0.100f};
 const uint8_t decs[] = {0, 3, 2, 3};   // decimales en la LCD
 float *vals[] = {&sp, &kp, &ki, &kd};
 char msg[17] = ""; uint32_t msgUntil = 0;
