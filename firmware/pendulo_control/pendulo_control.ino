@@ -194,7 +194,7 @@ uint8_t checkCrash(int16_t ax, int16_t ay, int16_t az, float gyroPrev, float dt,
   vibRms = sqrt(vibRms * vibRms + (hp * hp - vibRms * vibRms) * dt / (0.1f + dt));
   if (state != RUNNING) { hits = win = 0; noRespMs = vibMs = 0; runMs = millis(); gLow = gyro; vibRms = 0; return 0; }
   uint32_t now = millis(); bool guard = now - runMs < GUARD_MS;
-  bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT || accG < CRASH_ACC_LO;   // sin |a| alta: la vibracion del motor da 2,5-2,7 g sin golpe (banco 11 dic)
+  bool golpe = fabs(gyro - gyroPrev) > CRASH_DGYRO || fabs(gyro) > CRASH_GYRO_SAT;   // solo gyro: la vibracion del motor lleva |a| de 0,2 a 2,7 g sin golpe (banco 11 dic)
   if (golpe) { if (hits < 255) hits++; win = CRASH_WIN; } else if (win && !--win) hits = 0;
   if (!guard && hits >= CRASH_N) return 6;
   if (u >= NORESP_U * U_MAX && e > NORESP_ERR) { if (!noRespMs) noRespMs = now; if (now - noRespMs > NORESP_MS) return 7; } else noRespMs = 0;
